@@ -173,11 +173,11 @@ const SkinManager = {
     const frame = this.activeSkin.frames?.[stateKey] || this.activeSkin.frames?.idle;
     if (!frame) return;
 
-    this._drawFrame(frame, lookDir, this.activeSkin.id.includes('bunny'), floatOff, squish);
+    this._drawFrame(frame, lookDir, floatOff, squish);
     this._overlayEffects(ctx, state, animFrame, floatOff);
   },
 
-  _drawFrame(frame, lookDir, isBunny, floatOff, squish) {
+  _drawFrame(frame, lookDir, floatOff, squish) {
     const c = this.ctx;
     const vy = floatOff;
 
@@ -187,9 +187,10 @@ const SkinManager = {
       c.fillRect(Math.round(p.x), Math.round(p.y + vy), p.w, p.h + Math.round(squish));
     });
 
-    // Draw eyes with look direction offset
+    // Draw eyes — frame.eye is either an array or a named key (e.g. 'bigAlien')
     const eyeOff = Math.round(lookDir * 2);
-    (frame.eye || []).forEach(p => {
+    const eyeData = typeof frame.eye === 'string' ? EYES[frame.eye] : (frame.eye || []);
+    (eyeData || []).forEach(p => {
       c.fillStyle = p.color;
       c.fillRect(Math.round(p.x + eyeOff), Math.round(p.y + vy), p.w, p.h);
     });
