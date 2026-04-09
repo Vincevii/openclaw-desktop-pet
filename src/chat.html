@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="styles.css">
+  <title>Desktop Pet Chat</title>
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <div class="header">
+      <span class="title">🐱 Desktop Pet</span>
+      <div class="header-controls">
+        <select id="model-select">
+          <option value="x-ai/grok-4.20">Grok 4.20</option>
+          <option value="z-ai/glm-5-turbo" selected>GLM-5 Turbo</option>
+          <option value="deepseek/deepseek-v3.2">DeepSeek V3.2</option>
+          <option value="minimax/minimax-m2.7">MiniMax M2.7</option>
+          <option value="openai/gpt-5.4">GPT-5.4</option>
+        </select>
+        <button class="btn-minimize" onclick="window.close()">−</button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div id="messages" class="messages"></div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <button id="voice-btn" class="voice-btn" title="语音输入">🎤</button>
+      <textarea id="user-input" placeholder="输入问题..." rows="1"></textarea>
+      <button id="send-btn" class="send-btn" title="发送">➤</button>
+    </div>
+
+    <!-- Settings -->
+    <div class="settings">
+      <label>API Key:
+        <input type="password" id="api-key" placeholder="sk-or-v1-..." />
+      </label>
+    </div>
+  </div>
+
+  <script src="llm.js"></script>
+  <script src="voice.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
