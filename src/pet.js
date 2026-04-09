@@ -9,15 +9,15 @@ let isBlinking = false;
 
 // Pixel art pet (16x16 color palette)
 const PALETTE = {
-  body: '#4A90D9',    // 蓝色身体
-  eye: '#FFFFFF',     // 白色眼睛
-  pupil: '#2C3E50',   // 瞳孔
-  mouth: '#E74C3C',   // 嘴巴
-  cheek: '#FFB6C1',   // 腮红
-  accent: '#2ECC71',  // 绿色装饰
-  dark: '#2C3E50',    // 深色轮廓
-  light: '#87CEEB',   // 浅蓝高光
-  think: '#F39C12',   // 思考气泡
+  body: '#4A90D9',
+  eye: '#FFFFFF',
+  pupil: '#2C3E50',
+  mouth: '#E74C3C',
+  cheek: '#FFB6C1',
+  accent: '#2ECC71',
+  dark: '#2C3E50',
+  light: '#87CEEB',
+  think: '#F39C12',
 };
 
 function drawPet() {
@@ -54,7 +54,6 @@ function drawPet() {
     ctx.fillStyle = PALETTE.eye;
     ctx.fillRect(10, 13 + bounce, 5, 5);
     ctx.fillRect(18, 13 + bounce, 5, 5);
-    // Pupils
     ctx.fillStyle = PALETTE.pupil;
     ctx.fillRect(12, 15 + bounce, 2, 2);
     ctx.fillRect(20, 15 + bounce, 2, 2);
@@ -85,7 +84,6 @@ function drawPet() {
 
   // State indicators
   if (state === STATES.THINKING) {
-    const dots = '.'.repeat((Math.floor(frame / 15) % 3) + 1);
     ctx.fillStyle = PALETTE.think;
     ctx.fillRect(27, 4 + bounce, 3, 1);
     ctx.fillRect(29, 2 + bounce, 1, 1);
@@ -93,7 +91,6 @@ function drawPet() {
   }
 
   if (state === STATES.SPEAKING) {
-    // Sound waves
     const wave = Math.sin(frame * 0.3) * 2;
     ctx.fillStyle = PALETTE.accent;
     ctx.fillRect(27, 16 + wave, 2, 1);
@@ -105,7 +102,6 @@ function drawPet() {
 function animate() {
   frame++;
   
-  // Blink logic
   blinkTimer++;
   if (blinkTimer > 120 + Math.random() * 60) {
     isBlinking = true;
@@ -119,18 +115,28 @@ function animate() {
   requestAnimationFrame(animate);
 }
 
-// Drag support
+// Drag support via IPC (no @electron/remote dependency)
 let isDragging = false;
-let dragOffset = { x: 0, y: 0 };
 
 document.addEventListener('mousedown', (e) => {
-  if (state !== STATES.IDLE) return;
   isDragging = true;
-  const { remote } = require('@electron/remote');
-  // Use IPC for drag
-  window.petAPI?.startDrag?.();
+  window.petAPI?.dragStart?.({ mouseX: e.screenX, mouseY: e.screenY });
 });
 
+document.addEventListener('mousemove', (e) => {
+  if (isDragging) {
+    window.petAPI?.dragMove?.({ screenX: e.screenX, screenY: e.screenY });
+  }
+});
+
+document.addEventListener('mouseup', () => {
+  if (isDragging) {
+    isDragging = false;
+    window.petAPI?.dragEnd?.();
+  }
+});
+
+// Double-click opens chat
 document.addEventListener('dblclick', () => {
   window.petAPI?.openChat?.();
 });

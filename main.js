@@ -1,8 +1,11 @@
-const { app, BrowserWindow, screen, ipcMain } = require('electron');
+const { app, BrowserWindow, screen, ipcMain, net } = require('electron');
 const path = require('path');
 
 let petWindow;
 let chatWindow;
+
+// Drag state for pet window
+let dragState = { isDragging: false, offsetX: 0, offsetY: 0 };
 
 function createPetWindow() {
   const { width: screenWidth, height: screenHeight } = screen.getPrimaryDisplay().workAreaSize;
@@ -25,7 +28,27 @@ function createPetWindow() {
   });
 
   petWindow.loadFile('src/index.html');
-  petWindow.setIgnoreMouseEvents(false);
+
+  // Handle drag via IPC (avoids deprecated @electron/remote)
+  ipcMain.on('pet-drag-start', (event, { mouseX, mouseY }) => {
+    const [winX, winY] = petWindow.getPosition();
+    dragState.isDragging = true;
+    dragState.offsetX = mouseX - winX;
+    dragState.offsetY = mouseY - winY;
+  });
+
+  ipcMain.on('pet-drag-move', (event, { screenX, screenY }) => {
+    if (dragState.isDragging) {
+      petWindow.setPosition(
+        Math.round(screenX - dragState.offsetX),
+        Math.round(screenY - dragState.offsetY)
+      );
+    }
+  });
+
+  ipcMain.on('pet-drag-end', () => {
+    dragState.isDragging = false;
+  });
 }
 
 function createChatWindow() {
@@ -35,13 +58,21 @@ function createChatWindow() {
     return;
   }
 
-  const { x: petX, y: petY } = petWindow.getBounds();
+  const petBounds = petWindow.getBounds();
+  const { width: screenW, height: screenH } = screen.getPrimaryDisplay().workAreaSize;
+
+  // Position chat to the left of pet, clamped to screen
+  let chatX = petBounds.x - 420;
+  let chatY = petBounds.y - 392; // 520 - 128
+  if (chatX < 0) chatX = petBounds.x + 128;
+  if (chatY < 0) chatY = 0;
+  if (chatX + 420 > screenW) chatX = Math.max(0, screenW - 420);
 
   chatWindow = new BrowserWindow({
     width: 420,
     height: 520,
-    x: petX - 420,
-    y: petY - 520 + 128,
+    x: chatX,
+    y: chatY,
     transparent: true,
     frame: false,
     resizable: true,
@@ -66,14 +97,15 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => app.quit());
 
-// IPC
+// IPC handlers
 ipcMain.on('toggle-chat', () => createChatWindow());
 ipcMain.on('open-chat', () => createChatWindow());
+ipcMain.on('close-chat', () => { if (chatWindow) chatWindow.close(); });
 
-// LLM call via main process (keep API key safe)
+// LLM call via main process (keep API key safe from renderer)
 ipcMain.handle('call-llm', async (event, { model, apiKey, messages }) => {
   try {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const response = await net.fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -85,17 +117,16 @@ ipcMain.handle('call-llm', async (event, { model, apiKey, messages }) => {
         max_tokens: 2048
       })
     });
+    
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error?.message || `HTTP ${response.status}`);
+    }
+    
     const data = await response.json();
     if (data.error) throw new Error(data.error.message);
     return { content: data.choices[0].message.content };
   } catch (err) {
     return { error: err.message };
   }
-});
-
-// Voice recognition via main process
-ipcMain.handle('start-voice', async () => {
-  const { exec } = require('child_process');
-  // macOS: use say command + recording, fallback to browser SpeechRecognition in renderer
-  return { supported: true, fallback: 'browser' };
 });

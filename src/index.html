@@ -5,16 +5,18 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      width: 128px; height: 128px;
+      width: 128px;
+      height: 128px;
       overflow: hidden;
       cursor: grab;
       user-select: none;
-      -webkit-app-region: drag;
     }
     body:active { cursor: grabbing; }
     canvas {
-      width: 128px; height: 128px;
+      width: 128px;
+      height: 128px;
       image-rendering: pixelated;
+      pointer-events: none;
     }
   </style>
 </head>
