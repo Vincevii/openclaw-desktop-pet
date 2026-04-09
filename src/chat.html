@@ -34,14 +34,80 @@
 
     <!-- Settings -->
     <div class="settings">
-      <label>API Key:
+      <label class="setting-row">
+        <span>API Key:</span>
         <input type="password" id="api-key" placeholder="sk-or-v1-..." />
       </label>
+      <label class="setting-row skin-row">
+        <span>皮肤:</span>
+        <div class="skin-picker">
+          <select id="skin-select"></select>
+          <button id="skin-upload-btn" class="btn-skin" title="上传自定义皮肤(32x32 PNG)">+</button>
+          <input type="file" id="skin-file-input" accept="image/png" style="display:none" />
+        </div>
+      </label>
+      <div id="skin-preview-area" class="skin-preview-area"></div>
     </div>
   </div>
 
   <script src="llm.js"></script>
   <script src="voice.js"></script>
   <script src="renderer.js"></script>
+  <script src="skin-registry.js"></script>
+  <script src="skin-manager.js"></script>
+  <script>
+    // ── Skin UI ──────────────────────────────────────────────────────────────
+    const skinSelect   = document.getElementById('skin-select');
+    const skinUploadBtn = document.getElementById('skin-upload-btn');
+    const skinFileInput = document.getElementById('skin-file-input');
+    const skinPreview   = document.getElementById('skin-preview-area');
+
+    function populateSkinList() {
+      const skins = window.petGetSkins ? window.petGetSkins() : [];
+      skinSelect.innerHTML = '';
+      skins.forEach(skin => {
+        const opt = document.createElement('option');
+        opt.value = skin.id;
+        opt.textContent = skin.name;
+        skinSelect.appendChild(opt);
+      });
+      const active = window.petGetActiveSkin ? window.petGetActiveSkin() : 'cat-blue';
+      skinSelect.value = active;
+      updateSkinPreview(active);
+    }
+
+    function updateSkinPreview(skinId) {
+      const skins = window.petGetSkins ? window.petGetSkins() : [];
+      const skin = skins.find(s => s.id === skinId);
+      if (skin?.preview) {
+        skinPreview.innerHTML = `<img src="${skin.preview}" width="32" height="32" style="image-rendering:pixelated;border-radius:4px;" />`;
+      } else {
+        skinPreview.innerHTML = '';
+      }
+    }
+
+    skinSelect.addEventListener('change', () => {
+      const id = skinSelect.value;
+      window.petSetSkin?.(id);
+      updateSkinPreview(id);
+    });
+
+    skinUploadBtn.addEventListener('click', () => skinFileInput.click());
+
+    skinFileInput.addEventListener('change', async () => {
+      const file = skinFileInput.files[0];
+      if (!file) return;
+      try {
+        await window.petUploadSkin?.(file);
+        populateSkinList();
+        skinFileInput.value = '';
+      } catch (err) {
+        LLM.addMessage?.('system', '⚠️ ' + err.message);
+      }
+    });
+
+    // Populate on load (wait for scripts)
+    setTimeout(populateSkinList, 100);
+  </script>
 </body>
 </html>
