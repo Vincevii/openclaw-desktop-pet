@@ -4,17 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const sendBtn = document.getElementById('send-btn');
   const voiceBtn = document.getElementById('voice-btn');
 
-  // Load saved API key
-  const savedKey = localStorage.getItem('openrouter_api_key');
-  if (savedKey) {
-    document.getElementById('api-key').value = savedKey;
-  }
-
-  // Save API key on change
-  document.getElementById('api-key').addEventListener('change', (e) => {
-    localStorage.setItem('openrouter_api_key', e.target.value);
-  });
-
   // Send on Enter (Shift+Enter for newline)
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -33,7 +22,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Welcome message
-  LLM.addMessage('system', '👋 你好！我是你的桌面宠物助手。输入问题或点击 🎤 语音输入。');
+  LLM.addMessage('system', '👋 你好！我是你的桌面宠物助手。\n首次使用请先点击 ⚙️ 设置 API Key。');
+
+  // Focus input
+  input.focus();
 });
 
 function handleSend() {

@@ -38,6 +38,7 @@ body {
   background: var(--card);
   border-bottom: 1px solid var(--border);
   -webkit-app-region: drag;
+  flex-shrink: 0;
 }
 
 .title {
@@ -58,9 +59,28 @@ body {
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 3px 6px;
+  padding: 4px 8px;
   font-size: 12px;
   cursor: pointer;
+}
+
+.btn-settings {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-settings:hover {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .btn-minimize {
@@ -68,8 +88,8 @@ body {
   border: 1px solid var(--border);
   color: var(--text-dim);
   border-radius: 6px;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   cursor: pointer;
   font-size: 16px;
   line-height: 1;
@@ -86,6 +106,7 @@ body {
   flex-direction: column;
   gap: 10px;
   scroll-behavior: smooth;
+  min-height: 0; /* Flex fix */
 }
 
 .messages::-webkit-scrollbar { width: 4px; }
@@ -93,9 +114,9 @@ body {
 .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
 .msg {
-  max-width: 88%;
-  padding: 8px 12px;
-  border-radius: 12px;
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px;
   font-size: 13px;
   line-height: 1.5;
   word-wrap: break-word;
@@ -126,6 +147,7 @@ body {
   color: var(--text-dim);
   font-size: 11px;
   background: transparent;
+  text-align: center;
 }
 
 .msg-thinking {
@@ -138,10 +160,11 @@ body {
 .input-area {
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  padding: 10px 12px;
+  gap: 8px;
+  padding: 12px;
   background: var(--card);
   border-top: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 #user-input {
@@ -149,8 +172,8 @@ body {
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: 10px;
+  padding: 10px 12px;
   font-size: 13px;
   resize: none;
   outline: none;
@@ -164,9 +187,9 @@ body {
 .voice-btn, .send-btn {
   background: var(--border);
   border: none;
-  border-radius: 8px;
-  width: 36px;
-  height: 36px;
+  border-radius: 10px;
+  width: 40px;
+  height: 40px;
   cursor: pointer;
   font-size: 16px;
   display: flex;
@@ -182,41 +205,63 @@ body {
 
 .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-/* Settings */
-.settings {
-  padding: 6px 12px;
+/* Footer / Skin picker */
+.footer {
+  padding: 10px 12px;
   background: var(--bg);
   border-top: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
-.settings label {
+.skin-row {
   display: flex;
-  align-items: center;
   gap: 6px;
-  font-size: 11px;
-  color: var(--text-dim);
+  align-items: center;
 }
 
-.settings input {
+.skin-select {
   flex: 1;
   background: var(--card);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 3px 6px;
-  font-size: 11px;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  max-width: 160px;
+}
+
+.skin-select:focus {
+  border-color: var(--accent);
   outline: none;
 }
 
-.settings input:focus { border-color: var(--accent); }
+.btn-skin {
+  background: var(--accent2);
+  border: none;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 16px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
-/* Skin picker */
-.setting-row { justify-content: space-between; }
-.skin-row { align-items: center; }
-.skin-picker { display: flex; gap: 4px; align-items: center; }
-.skin-picker select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; font-size: 11px; cursor: pointer; max-width: 120px; }
-.skin-picker select:focus { border-color: var(--accent); outline: none; }
-.btn-skin { background: var(--accent2); border: none; border-radius: 6px; width: 22px; height: 22px; cursor: pointer; font-size: 14px; line-height: 1; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .btn-skin:hover { background: #27ae60; }
-.skin-preview-area { display: flex; align-items: center; gap: 6px; padding: 4px 0 2px; }
-.skin-preview-area img { border: 1px solid var(--border); }
+
+.skin-preview-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0 2px;
+}
+
+.skin-preview-area img {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  image-rendering: pixelated;
+}

@@ -2,11 +2,6 @@
 const LLM = {
   history: [],
 
-  getApiKey() {
-    const input = document.getElementById('api-key');
-    return input?.value?.trim() || '';
-  },
-
   getModel() {
     const select = document.getElementById('model-select');
     return select?.value || 'z-ai/glm-5-turbo';
@@ -15,10 +10,10 @@ const LLM = {
   detectEmotion(text) {
     if (!text) return 'idle';
     const t = text.toLowerCase();
-    const loveKws  = ['爱你', '喜欢', 'love', '好可爱', '好棒', '太棒了', '好厉害', '棒极了', '加油', 'best', 'amazing', 'wonderful'];
-    const happyKws = ['哈哈', '笑', '开心', 'happy', 'lol', '哈哈', '有意思', 'good', 'nice', 'great', 'yes'];
-    const sadKws   = ['难过', '伤心', '抱歉', 'sorry', 'sad', 'unfortunately', '遗憾', '心疼', '遗憾地', '不行'];
-    const eatKws   = ['吃', '饿了', '美食', 'eat', 'food', '饿了', '点心'];
+    const loveKws  = ['爱你', '喜欢', 'love', '好可爱', '好棒', '太棒了', '好厉害', '棒极了', '加油', 'best', 'amazing', 'wonderful', '❤️', '😍', '🥰'];
+    const happyKws = ['哈哈', '笑', '开心', 'happy', 'lol', '有意思', 'good', 'nice', 'great', 'yes', '😊', '😄', '🎉'];
+    const sadKws   = ['难过', '伤心', '抱歉', 'sorry', 'sad', 'unfortunately', '遗憾', '心疼', '不行', '😢', '😭'];
+    const eatKws   = ['吃', '饿了', '美食', 'eat', 'food', '点心', '好吃', '饥饿'];
 
     for (const kw of loveKws)  { if (t.includes(kw)) return 'love'; }
     for (const kw of happyKws) { if (t.includes(kw)) return 'happy'; }
@@ -30,12 +25,6 @@ const LLM = {
   async send(userMessage) {
     if (!userMessage.trim()) return;
 
-    const apiKey = this.getApiKey();
-    if (!apiKey) {
-      this.addMessage('system', '⚠️ 请先输入 OpenRouter API Key');
-      return;
-    }
-
     // Add user message
     this.addMessage('user', userMessage);
     this.history.push({ role: 'user', content: userMessage });
@@ -45,16 +34,14 @@ const LLM = {
     window.setPetState?.(1); // THINKING
     window.petEmote?.('idle');
 
-    // Call LLM
+    // Call LLM (API key is handled by main process)
     const response = await window.petAPI?.callLLM?.({
       model: this.getModel(),
-      apiKey,
       messages: this.history
     });
 
     // Remove thinking indicator
     thinkingEl?.remove();
-    window.setPetState?.(2); // SPEAKING
 
     if (response?.error) {
       this.addMessage('system', '❌ ' + response.error);

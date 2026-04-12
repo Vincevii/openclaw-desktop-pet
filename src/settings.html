@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #1a1a2e;
+      --card: #16213e;
+      --border: #0f3460;
+      --accent: #4A90D9;
+      --accent2: #2ECC71;
+      --text: #e0e0e0;
+      --text-dim: #888;
+      --danger: #E74C3C;
+      --radius: 12px;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+    #settings {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      -webkit-app-region: drag;
+    }
+    .header h2 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-close {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 16px;
+      -webkit-app-region: no-drag;
+    }
+    .btn-close:hover { color: var(--text); border-color: var(--danger); }
+    .content {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+    }
+    .form-group input[type="password"] {
+      font-family: monospace;
+    }
+    .provider-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .provider-tab {
+      flex: 1;
+      padding: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-dim);
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .provider-tab.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(74, 144, 217, 0.1);
+    }
+    .provider-tab:hover:not(.active) {
+      border-color: var(--text-dim);
+    }
+    .api-key-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+    .footer {
+      padding: 12px 16px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .btn {
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s;
+    }
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #1a4a7a; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #5BA0E9; }
+    .status {
+      font-size: 11px;
+      color: var(--accent2);
+      margin-top: 8px;
+      text-align: center;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="settings">
+    <div class="header">
+      <h2>⚙️ 设置</h2>
+      <button class="btn-close" onclick="window.close()">×</button>
+    </div>
+    
+    <div class="content">
+      <div class="provider-tabs">
+        <button class="provider-tab active" data-provider="openrouter" onclick="selectProvider('openrouter')">
+          🌐 OpenRouter
+        </button>
+        <button class="provider-tab" data-provider="minimax" onclick="selectProvider('minimax')">
+          🔷 MiniMax
+        </button>
+      </div>
+      
+      <div class="form-group">
+        <label>API Key</label>
+        <input type="password" id="api-key" placeholder="输入 API Key..." />
+        <div class="api-key-hint" id="api-hint">OpenRouter API Key (sk-or-v1-...)</div>
+      </div>
+      
+      <div class="form-group">
+        <label>默认模型</label>
+        <select id="model-select">
+          <!-- Populated by JS based on provider -->
+        </select>
+      </div>
+      
+      <div class="status" id="status"></div>
+    </div>
+    
+    <div class="footer">
+      <button class="btn btn-secondary" onclick="window.close()">取消</button>
+      <button class="btn btn-primary" onclick="saveSettings()">保存</button>
+    </div>
+  </div>
+
+  <script>
+    const MODELS = {
+      openrouter: [
+        { id: 'x-ai/grok-4.20', name: 'Grok 4.20' },
+        { id: 'z-ai/glm-5-turbo', name: 'GLM-5 Turbo' },
+        { id: 'deepseek/deepseek-v3.2', name: 'DeepSeek V3.2' },
+        { id: 'minimax/minimax-m2.7', name: 'MiniMax M2.7' },
+        { id: 'openai/gpt-5.4', name: 'GPT-5.4' },
+      ],
+      minimax: [
+        { id: 'MiniMax-Text-01', name: 'MiniMax Text 01' },
+      ]
+    };
+
+    const HINTS = {
+      openrouter: 'OpenRouter API Key (sk-or-v1-...)',
+      minimax: 'MiniMax API Key (from console.minimax.chat)'
+    };
+
+    let currentProvider = 'openrouter';
+
+    async function loadSettings() {
+      const settings = await window.petAPI.getSettings();
+      currentProvider = settings.provider || 'openrouter';
+      
+      document.querySelectorAll('.provider-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.provider === currentProvider);
+      });
+      
+      document.getElementById('api-key').value = 
+        currentProvider === 'minimax' ? settings.minimaxApiKey : settings.openrouterApiKey;
+      document.getElementById('api-hint').textContent = HINTS[currentProvider];
+      
+      populateModels(currentProvider, settings.selectedModel);
+    }
+
+    function selectProvider(provider) {
+      // Save current API key before switching
+      const currentKey = document.getElementById('api-key').value;
+      if (currentProvider === 'openrouter') {
+        window._tempOpenRouterKey = currentKey;
+      } else {
+        window._tempMinimaxKey = currentKey;
+      }
+      
+      currentProvider = provider;
+      document.querySelectorAll('.provider-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.provider === provider);
+      });
+      
+      // Restore the other provider's key
+      const savedKey = provider === 'minimax' 
+        ? (window._tempMinimaxKey || '') 
+        : (window._tempOpenRouterKey || '');
+      document.getElementById('api-key').value = savedKey;
+      document.getElementById('api-hint').textContent = HINTS[provider];
+      
+      populateModels(provider);
+    }
+
+    function populateModels(provider, selected) {
+      const select = document.getElementById('model-select');
+      select.innerHTML = '';
+      MODELS[provider].forEach(model => {
+        const opt = document.createElement('option');
+        opt.value = model.id;
+        opt.textContent = model.name;
+        if (model.id === selected) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    async function saveSettings() {
+      const apiKey = document.getElementById('api-key').value.trim();
+      const model = document.getElementById('model-select').value;
+      
+      const settings = {
+        provider: currentProvider,
+        selectedModel: model,
+      };
+      
+      if (currentProvider === 'minimax') {
+        settings.minimaxApiKey = apiKey;
+        settings.openrouterApiKey = '********'; // Preserve existing
+      } else {
+        settings.openrouterApiKey = apiKey;
+        settings.minimaxApiKey = '********'; // Preserve existing
+      }
+      
+      const result = await window.petAPI.saveSettings(settings);
+      if (result.success) {
+        document.getElementById('status').textContent = '✓ 设置已保存';
+        setTimeout(() => window.close(), 800);
+      }
+    }
+
+    // Load settings on open
+    loadSettings();
+  </script>
+</body>
+</html>

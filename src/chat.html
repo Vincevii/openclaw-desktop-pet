@@ -18,6 +18,7 @@
           <option value="minimax/minimax-m2.7">MiniMax M2.7</option>
           <option value="openai/gpt-5.4">GPT-5.4</option>
         </select>
+        <button class="btn-settings" id="btn-settings" title="设置">⚙️</button>
         <button class="btn-minimize" onclick="window.close()">−</button>
       </div>
     </div>
@@ -32,20 +33,13 @@
       <button id="send-btn" class="send-btn" title="发送">➤</button>
     </div>
 
-    <!-- Settings -->
-    <div class="settings">
-      <label class="setting-row">
-        <span>API Key:</span>
-        <input type="password" id="api-key" placeholder="sk-or-v1-..." />
-      </label>
-      <label class="setting-row skin-row">
-        <span>皮肤:</span>
-        <div class="skin-picker">
-          <select id="skin-select"></select>
-          <button id="skin-upload-btn" class="btn-skin" title="上传自定义皮肤(32x32 PNG)">+</button>
-          <input type="file" id="skin-file-input" accept="image/png" style="display:none" />
-        </div>
-      </label>
+    <!-- Footer -->
+    <div class="footer">
+      <div class="skin-row">
+        <select id="skin-select" class="skin-select"></select>
+        <button id="skin-upload-btn" class="btn-skin" title="上传自定义皮肤(32x32 PNG)">+</button>
+        <input type="file" id="skin-file-input" accept="image/png" style="display:none" />
+      </div>
       <div id="skin-preview-area" class="skin-preview-area"></div>
     </div>
   </div>
@@ -56,6 +50,11 @@
   <script src="skin-registry.js"></script>
   <script src="skin-manager.js"></script>
   <script>
+    // ── Settings button ──────────────────────────────────────────────────────
+    document.getElementById('btn-settings').addEventListener('click', () => {
+      window.petAPI.openSettings();
+    });
+
     // ── Skin UI ──────────────────────────────────────────────────────────────
     const skinSelect   = document.getElementById('skin-select');
     const skinUploadBtn = document.getElementById('skin-upload-btn');
