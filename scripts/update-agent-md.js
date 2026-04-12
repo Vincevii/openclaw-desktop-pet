@@ -2,8 +2,8 @@
 /**
  * update-agent-md.js
  * 
- * Analyzes the desktop-pet codebase and regenerates .agent.md.
- * This script is called by the git post-commit hook to keep .agent.md in sync.
+ * Analyzes the desktop-pet codebase and regenerates AGENTS.md.
+ * This script is called by the git post-commit hook to keep AGENTS.md in sync.
  * 
  * Usage: node scripts/update-agent-md.js
  */
@@ -175,7 +175,7 @@ function getFileStructure() {
   walkDir(srcPath, 'src/');
   
   // Add root files
-  ['main.js', 'preload.js', 'package.json', 'README.md', '.agent.md'].forEach(f => {
+  ['main.js', 'preload.js', 'package.json', 'README.md', 'AGENTS.md'].forEach(f => {
     try {
       if (fs.statSync(path.join(PROJECT_ROOT, f)).isFile()) {
         srcFiles.push(f);
@@ -410,10 +410,10 @@ function main() {
   };
   
   const markdown = generateMarkdown(analysis);
-  const outputPath = path.join(PROJECT_ROOT, '.agent.md');
+  const outputPath = path.join(PROJECT_ROOT, 'AGENTS.md');
   
   fs.writeFileSync(outputPath, markdown, 'utf-8');
-  console.log(`✅ .agent.md updated (${markdown.length} bytes)`);
+  console.log(`✅ AGENTS.md updated (${markdown.length} bytes)`);
 }
 
 main();
